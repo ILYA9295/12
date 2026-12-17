@@ -1,0 +1,57 @@
+name: stardate-restore
+
+services:
+  postgres:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: stardate
+      POSTGRES_DB: stardate_restore
+      POSTGRES_PASSWORD: ${RESTORE_POSTGRES_PASSWORD:?}
+    volumes:
+      - restore-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stardate -d stardate_restore"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  restore:
+    image: postgis/postgis:17-3.5
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${RESTORE_POSTGRES_PASSWORD:?}
+    volumes:
+      - ${BACKUP_FILE:?}:/backup/source.dump.enc:ro
+      - ${BACKUP_KEY_FILE:?}:/backup/encryption-key:ro
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -euo pipefail
+        openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass file:/backup/encryption-key -in /backup/source.dump.enc \
+          | pg_restore --host=postgres --username=stardate --dbname=stardate_restore --no-owner --no-acl --clean --if-exists --exit-on-error
+
+  migrate:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/migrate.Dockerfile
+    restart: "no"
+    depends_on:
+      restore:
+        condition: service_completed_successfully
+    env_file:
+      - ../environments/dev.env.example
+    environment:
+      DATABASE_URL: postgres://stardate:${RESTORE_POSTGRES_PASSWORD:?}@postgres:5432/stardate_restore?sslmode=disable
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  restore-data:
