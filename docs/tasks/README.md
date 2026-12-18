@@ -102,7 +102,7 @@ go vet ./...
 - **FND-06:** реализованы durable jobs, outbox/inbox, leases, retry, terminal failure и queue-lag alerts. Crash/concurrency/dedup tests прошли.
 - **FND-02:** CI, security scanning, ruleset и OIDC configuration подготовлены локально. Remote configuration отложена.
 - **FND-07:** реализованы SwiftUI navigation, OpenAPI client, Keychain, protected cache, privacy shield, offline read-only и accessibility primitives. Linux Swift tests: 6/6 PASS. macOS simulator acceptance ожидается.
-- **Git:** создан локальный initial commit с GitHub noreply author. Push ожидает согласование существующей remote history.
+- **Git:** локальная и remote history объединены без force. Вложенная дублирующая копия удалена; актуальный проект находится в корне repository.
 
 ## Как работает текущий код
 
