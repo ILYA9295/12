@@ -141,10 +141,10 @@ ADR-001 принят как implementation baseline. Для FND-01 дополн�
 - **Дата:** начато 15.12.2026; remote acceptance выполнен 18.12.2026.
 - **Статус:** BLOCKED только для OIDC acceptance. Remote CI, repository configuration и manual approval подтверждены.
 - **Repository:** `ILYA9295/12`; GitHub CLI авторизован как `ILYA9295` со scope `repo`.
-- **Commit:** `734f719` исправляет передачу Trivy outcome в security gate.
-- **Remote CI:** [run 50297301761](https://github.com/ILYA9295/12/actions/runs/50297301761) — SUCCESS для commit `734f719`.
-- **CI jobs:** `go`, `admin`, `security`, `containers` — SUCCESS. Containers job выполнил integration tests и restore drill.
-- **Security:** actions закреплены commit SHA; Trivy использует версию 0.77.0; Dependabot отслеживает Go, npm, Docker и actions.
+- **Commit/PR:** `734f719` исправляет передачу Trivy outcome; PR [#8](https://github.com/ILYA9295/12/pull/8) завершён merge commit `5a4784f`.
+- **Remote CI:** [run 50301174442](https://github.com/ILYA9295/12/actions/runs/50301174442) — SUCCESS для `main` commit `5a4784f`.
+- **CI jobs:** `go`, `admin`, `security`, `containers` — SUCCESS в PR и `main`. Containers job выполнил integration tests и restore drill.
+- **Security:** `govulncheck`, npm audit и Trivy проверяют зависимости. Dependency review action удалён: Dependency graph недоступен через API для repository. Trivy использует версию 0.77.0; actions закреплены commit SHA.
 - **Branch protection:** active ruleset `main protection`, ID `29903713`; требует pull request и checks `go`, `admin`, `security`, `containers`.
 - **Production approval:** `production` environment требует approval `ILYA9295`; OIDC session ограничен 15 минутами.
 - **Token permissions:** read-only default и disabled pull request approval подтверждены через GitHub API.
