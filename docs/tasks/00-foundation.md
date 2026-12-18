@@ -138,24 +138,23 @@ ADR-001 принят как implementation baseline. Для FND-01 дополн�
 
 ### FND-02 evidence
 
-- **Дата:** начато 15.12.2026; remote работа возобновлена 18.12.2026.
-- **Статус:** BLOCKED для remote API и OIDC acceptance. Repository подключён, конфигурации отправлены.
-- **Repository:** `ILYA9295/12`; ветка `main` синхронизирована через SSH.
-- **Commit:** `d4681b5` содержит solo-safe GitHub configuration.
-- **CI:** `.github/workflows/ci.yml` запускает Go tests/race/vet, `govulncheck`, npm audit, dependency review, Trivy и containers integration checks.
+- **Дата:** начато 15.12.2026; remote acceptance выполнен 18.12.2026.
+- **Статус:** BLOCKED только для OIDC acceptance. Remote CI, repository configuration и manual approval подтверждены.
+- **Repository:** `ILYA9295/12`; GitHub CLI авторизован как `ILYA9295` со scope `repo`.
+- **Commit:** `734f719` исправляет передачу Trivy outcome в security gate.
+- **Remote CI:** [run 50297301761](https://github.com/ILYA9295/12/actions/runs/50297301761) — SUCCESS для commit `734f719`.
+- **CI jobs:** `go`, `admin`, `security`, `containers` — SUCCESS. Containers job выполнил integration tests и restore drill.
 - **Security:** actions закреплены commit SHA; Trivy использует версию 0.77.0; Dependabot отслеживает Go, npm, Docker и actions.
-- **Branch protection:** ruleset требует pull request и checks `go`, `admin`, `security`, `containers`. Обязательный approve отключён для solo workflow.
-- **Production approval:** `production` environment требует ручного approval текущего GitHub user. OIDC session ограничен 15 минутами.
-- **Configuration:** `scripts/configure-github.sh` задаёт read-only token default, ruleset и manual approval. AWS variables проверяются отдельным `--with-oidc`.
+- **Branch protection:** active ruleset `main protection`, ID `29903713`; требует pull request и checks `go`, `admin`, `security`, `containers`.
+- **Production approval:** `production` environment требует approval `ILYA9295`; OIDC session ограничен 15 минутами.
+- **Token permissions:** read-only default и disabled pull request approval подтверждены через GitHub API.
+- **Configuration:** `scripts/configure-github.sh` — PASS; исправлены имена полей repository ruleset API.
 - `actionlint 1.7.7` — PASS для workflows.
-- `shellcheck 0.10.0` — PASS для scripts.
 - `make verify` — PASS; включает `go test ./...`, `go test -race ./...` и `go vet ./...`.
-- GitHub configuration simulation — PASS; проверены solo reviewer payload и вызовы ruleset/environment.
-- GitHub CLI 2.108.0 установлен локально в `bin/gh`; checksum проверен.
-- **Блокер API:** GitHub CLI не авторизован. Private API возвращает 404 без token.
+- `npm --prefix admin audit --audit-level=high` — PASS; уязвимости не найдены.
 - **Блокер OIDC:** AWS role и repository variables `AWS_REGION`/`AWS_DEPLOY_ROLE_ARN` не предоставлены.
-- **Условие разблокировки:** выполнить `bin/gh auth login`, применить configuration и проверить remote CI. OIDC acceptance требует AWS role и variables.
-- **Remote CI evidence:** NOT AVAILABLE до API авторизации. DEP-07/08/09 остаются открытыми.
+- **Условие разблокировки:** создать AWS OIDC role, задать variables и успешно запустить `Production OIDC smoke`.
+- **Production dependencies:** DEP-07/08/09 остаются открытыми.
 
 ### FND-03 evidence
 
