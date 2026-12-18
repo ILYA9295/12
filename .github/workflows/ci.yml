@@ -91,7 +91,7 @@ jobs:
       - name: Build migration image
         run: docker build --file deploy/docker/migrate.Dockerfile --tag stardate-migrate:ci .
       - name: Scan API image
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: image
           image-ref: stardate-api:ci
@@ -102,7 +102,7 @@ jobs:
           hide-progress: true
           exit-code: '1'
       - name: Scan worker image
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: image
           image-ref: stardate-worker:ci
@@ -113,7 +113,7 @@ jobs:
           hide-progress: true
           exit-code: '1'
       - name: Scan migration image
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: image
           image-ref: stardate-migrate:ci
@@ -153,7 +153,7 @@ jobs:
         id: trivy
         if: always()
         continue-on-error: true
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
