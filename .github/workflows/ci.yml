@@ -179,5 +179,5 @@ jobs:
       - name: Evaluate security findings
         if: always()
         env:
-          TRIVY_OUTCOME: steps.trivy.outcome
+          TRIVY_OUTCOME: ${{ steps.trivy.outcome }}
         run: python3 scripts/evaluate-trivy.py trivy-results.sarif "$TRIVY_OUTCOME"
