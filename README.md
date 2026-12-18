@@ -118,12 +118,18 @@ gh variable set AWS_DEPLOY_ROLE_ARN --repo OWNER/REPOSITORY --body arn:aws:iam::
 Примени ruleset и environment configuration:
 
 ```bash
-GITHUB_REPOSITORY=OWNER/REPOSITORY \
-PRODUCTION_REVIEWER_LOGINS=RELEASE_REVIEWER \
-./scripts/configure-github.sh
+GITHUB_REPOSITORY=ILYA9295/12 ./scripts/configure-github.sh
 ```
 
-Скрипт назначает read-only default token permissions. Ruleset требует pull request, review и checks `go`, `admin`, `security`, `containers`. Production environment требует отдельного reviewer approval.
+Reviewer по умолчанию — текущий GitHub user. `PRODUCTION_REVIEWER_LOGINS` позволяет задать других reviewers.
+
+После настройки AWS variables проверь OIDC prerequisites:
+
+```bash
+GITHUB_REPOSITORY=ILYA9295/12 ./scripts/configure-github.sh --with-oidc
+```
+
+Скрипт назначает read-only default token permissions. Ruleset требует pull request и checks `go`, `admin`, `security`, `containers`. Production environment требует ручного approval владельца. Обязательный approve PR отключён для solo workflow.
 
 Запусти `Production OIDC smoke` вручную после успешного CI. Workflow получает AWS credentials на 15 минут через OIDC. Долгоживущие AWS keys не используются.
 
