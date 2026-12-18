@@ -1,0 +1,29 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+.backup-encryption-key
+/backups/
+
+# Go
+/bin/
+/coverage.out
+
+# Node
+node_modules/
+admin/dist/
+
+# Swift and Xcode
+DerivedData/
+xcuserdata/
+*.xcuserstate
+/ios/.build/
+/ios/StarDate.xcodeproj/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# Editors and OS
+.DS_Store

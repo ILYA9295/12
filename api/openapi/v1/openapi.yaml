@@ -1,0 +1,182 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: StarDate API
+  version: 0.1.0
+  description: Versioned foundation contract for the StarDate backend.
+servers:
+  - url: /api/v1
+security:
+  - SessionAuth: []
+tags:
+  - name: Health
+paths:
+  /health/live:
+    get:
+      operationId: getLiveness
+      tags:
+        - Health
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: The API process is alive.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            X-Server-Time:
+              $ref: '#/components/headers/ServerTime'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /health/ready:
+    get:
+      operationId: getReadiness
+      tags:
+        - Health
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: The API and required dependencies are ready.
+          headers:
+            X-Request-ID:
+              $ref: '#/components/headers/RequestId'
+            X-Server-Time:
+              $ref: '#/components/headers/ServerTime'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+components:
+  securitySchemes:
+    SessionAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: Reserved for the server-issued session credential from the Auth slice.
+  parameters:
+    RequestId:
+      name: X-Request-ID
+      in: header
+      required: false
+      description: Client request identifier accepted for correlation.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+        pattern: '^[A-Za-z0-9._:-]+$'
+  headers:
+    RequestId:
+      description: Server-correlated request identifier.
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+        pattern: '^[A-Za-z0-9._:-]+$'
+    ServerTime:
+      description: Server response timestamp in UTC.
+      required: true
+      schema:
+        type: string
+        format: date-time
+  schemas:
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - server_time
+      properties:
+        status:
+          type: string
+          enum:
+            - OK
+        server_time:
+          type: string
+          format: date-time
+    ErrorCode:
+      type: string
+      enum:
+        - INTERNAL
+        - UNAUTHENTICATED
+        - FORBIDDEN
+        - NOT_FOUND
+        - VALIDATION_FAILED
+        - CONFLICT
+        - RATE_LIMITED
+        - UNAVAILABLE
+        - PAYLOAD_TOO_LARGE
+        - METHOD_NOT_ALLOWED
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required:
+            - code
+            - request_id
+            - server_time
+          properties:
+            code:
+              $ref: '#/components/schemas/ErrorCode'
+            request_id:
+              type: string
+              minLength: 1
+              maxLength: 128
+            server_time:
+              type: string
+              format: date-time
+  responses:
+    InternalError:
+      description: A safe internal error response.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        X-Server-Time:
+          $ref: '#/components/headers/ServerTime'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ServiceUnavailable:
+      description: A required dependency is unavailable.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        X-Server-Time:
+          $ref: '#/components/headers/ServerTime'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    PayloadTooLarge:
+      description: The request body exceeds the configured limit.
+      headers:
+        X-Request-ID:
+          $ref: '#/components/headers/RequestId'
+        X-Server-Time:
+          $ref: '#/components/headers/ServerTime'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

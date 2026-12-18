@@ -1,0 +1,29 @@
+name: Production OIDC smoke
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verify:
+    name: production-oidc
+    runs-on: ubuntu-24.04
+    environment: production
+    concurrency:
+      group: production-oidc
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Assume short-lived AWS role
+        uses: aws-actions/configure-aws-credentials@d0834ad3a60a024346910e522a81b0002bd37fea # v4.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: stardate-production-oidc
+          role-duration-seconds: 900
+          mask-aws-account-id: true
+      - name: Verify temporary identity
+        run: aws sts get-caller-identity --output json

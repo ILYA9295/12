@@ -1,0 +1,14 @@
+.git
+.github
+.idea
+.kimi-code
+docs
+admin/node_modules
+bin
+**/.env
+**/.env.*
+!**/.env.example
+.backup-encryption-key
+backups
+**/*_test.go
+**/trivy-results.sarif
