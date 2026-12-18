@@ -138,26 +138,24 @@ ADR-001 принят как implementation baseline. Для FND-01 дополн�
 
 ### FND-02 evidence
 
-- **Дата:** 15.12.2026.
-- **Статус:** BLOCKED для remote acceptance. Локальные конфигурации готовы.
-- **Commit/PR:** NOT AVAILABLE. Каталог `.git` не содержит Git metadata.
-- **CI:** `.github/workflows/ci.yml` запускает Go tests/race/vet, `govulncheck`, npm audit, dependency review и Trivy.
-- **Security:** actions закреплены commit SHA; Trivy использует версию 0.77.0; Dependabot отслеживает Go, npm и actions.
-- **Branch protection:** `.github/repository/ruleset-main.json` требует pull request, review и checks `go`, `admin`, `security`.
-- **Production approval:** `.github/workflows/production-oidc.yml` использует `production` environment и AWS OIDC на 15 минут.
-- **Configuration:** `scripts/configure-github.sh` задаёт read-only token default, ruleset и reviewer approval.
-- `actionlint 1.7.7` — PASS для обоих workflows.
-- `shellcheck 0.10.0` — PASS для обоих scripts.
+- **Дата:** начато 15.12.2026; remote работа возобновлена 18.12.2026.
+- **Статус:** BLOCKED для remote API и OIDC acceptance. Repository подключён, конфигурации отправлены.
+- **Repository:** `ILYA9295/12`; ветка `main` синхронизирована через SSH.
+- **Commit:** `d4681b5` содержит solo-safe GitHub configuration.
+- **CI:** `.github/workflows/ci.yml` запускает Go tests/race/vet, `govulncheck`, npm audit, dependency review, Trivy и containers integration checks.
+- **Security:** actions закреплены commit SHA; Trivy использует версию 0.77.0; Dependabot отслеживает Go, npm, Docker и actions.
+- **Branch protection:** ruleset требует pull request и checks `go`, `admin`, `security`, `containers`. Обязательный approve отключён для solo workflow.
+- **Production approval:** `production` environment требует ручного approval текущего GitHub user. OIDC session ограничен 15 минутами.
+- **Configuration:** `scripts/configure-github.sh` задаёт read-only token default, ruleset и manual approval. AWS variables проверяются отдельным `--with-oidc`.
+- `actionlint 1.7.7` — PASS для workflows.
+- `shellcheck 0.10.0` — PASS для scripts.
 - `make verify` — PASS; включает `go test ./...`, `go test -race ./...` и `go vet ./...`.
-- `govulncheck 1.1.4` — PASS; уязвимости в вызываемом коде не найдены.
-- `npm ci` и `npm audit --audit-level=high` — PASS; уязвимости не найдены.
-- `Trivy 0.77.0 fs` — PASS; vulnerabilities/secrets/misconfigurations не обнаружены. Config files пока не обнаружены.
-- GitHub configuration simulation — PASS; проверены reviewers payload и вызовы ruleset/environment.
-- **Блокер:** GitHub repository, admin access, GitHub CLI, AWS OIDC role и production reviewer не предоставлены.
-- **Владельцы разблокировки:** Tech Lead / DevOps / Release Owner.
-- **Условие разблокировки:** применить `scripts/configure-github.sh`, получить зелёные remote CI checks и успешный `Production OIDC smoke`.
-- **Remote evidence:** NOT AVAILABLE. DEP-07/08/09 остаются открытыми.
-- **Решение 16.12.2026:** GitHub/GitLab publication и remote configuration отложены пользователем. Разработка продолжается локально.
+- GitHub configuration simulation — PASS; проверены solo reviewer payload и вызовы ruleset/environment.
+- GitHub CLI 2.108.0 установлен локально в `bin/gh`; checksum проверен.
+- **Блокер API:** GitHub CLI не авторизован. Private API возвращает 404 без token.
+- **Блокер OIDC:** AWS role и repository variables `AWS_REGION`/`AWS_DEPLOY_ROLE_ARN` не предоставлены.
+- **Условие разблокировки:** выполнить `bin/gh auth login`, применить configuration и проверить remote CI. OIDC acceptance требует AWS role и variables.
+- **Remote CI evidence:** NOT AVAILABLE до API авторизации. DEP-07/08/09 остаются открытыми.
 
 ### FND-03 evidence
 
