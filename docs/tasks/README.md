@@ -100,7 +100,7 @@ go vet ./...
 - **FND-04:** реализованы миграции, connection pools, encrypted backups и изолированный restore. Финальный drill: RPO 0 секунд, RTO 9 секунд.
 - **FND-05:** реализованы request ID, safe errors, server timestamps, body limits и structured logging без sensitive payload.
 - **FND-06:** реализованы durable jobs, outbox/inbox, leases, retry, terminal failure и queue-lag alerts. Crash/concurrency/dedup tests прошли.
-- **FND-02:** CI, security scanning, solo-safe ruleset и manual approval configuration подготовлены и отправлены. Remote CI и API configuration ожидают GitHub CLI auth; OIDC ожидает AWS prerequisites.
+- **FND-02:** remote CI, solo-safe ruleset и manual approval подтверждены. OIDC acceptance ожидает AWS role и repository variables.
 - **FND-07:** реализованы SwiftUI navigation, OpenAPI client, Keychain, protected cache, privacy shield, offline read-only и accessibility primitives. Linux Swift tests: 6/6 PASS. macOS simulator acceptance ожидается.
 - **Git:** локальная и remote history объединены без force. Вложенная дублирующая копия удалена; актуальный проект находится в корне repository и отправлен в `main`.
 
@@ -126,4 +126,4 @@ Production engine и методология остаются неутвержд�
 
 ## Текущая отправная точка
 
-**`FND-01`, `FND-03`–`FND-06` завершены. `FND-02` возобновлена: repository подключён; требуются GitHub CLI API auth и AWS OIDC prerequisites. `FND-07` ожидает macOS simulator acceptance в [`00-foundation.md`](00-foundation.md).**
+**`FND-01`, `FND-03`–`FND-06` завершены. `FND-02` подтвердила remote CI, ruleset и manual approval; OIDC ожидает AWS prerequisites. `FND-07` ожидает macOS simulator acceptance в [`00-foundation.md`](00-foundation.md).**
