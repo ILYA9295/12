@@ -44,15 +44,55 @@ make verify
 make verify-full
 ```
 
-## DEV
+## Локальный запуск на Linux
 
-Запусти DEV из корня repository:
+На Linux можно проверить backend, PostgreSQL, LocalStack, worker и platform-independent Swift tests. Для iOS UI tests требуется macOS.
+
+### Требования
+
+Установи Git, Docker Engine, Docker Compose plugin, OpenSSL и curl. Проверь доступность команд:
+
+```bash
+docker version
+docker compose version
+openssl version
+curl --version
+```
+
+Пользователь должен иметь доступ к Docker daemon. По умолчанию API использует порт `8080`.
+
+### Запуск
+
+Склонируй repository и перейди в его корень:
+
+```bash
+git clone git@github.com:ILYA9295/12.git StarDate
+cd StarDate
+```
+
+Запусти DEV:
 
 ```bash
 ./scripts/dev-up.sh
 ```
 
-Скрипт создаёт `.env` с локальными credentials и запускает PostgreSQL/PostGIS, LocalStack, API и worker. Файл `.env` исключён из Git и Docker context. Секреты не выводятся в терминал.
+Если порт `8080` занят, выбери другой порт:
+
+```bash
+API_PORT=18080 ./scripts/dev-up.sh
+```
+
+В этом случае используй порт `18080` в последующих API requests.
+
+Скрипт создаёт `.env` и `.backup-encryption-key` с локальными credentials. Затем он собирает образы и запускает PostgreSQL/PostGIS, LocalStack, migrations, API, worker и backup service. Оба файла credentials исключены из Git. Секреты не выводятся в терминал.
+
+Проверь состояние контейнеров:
+
+```bash
+docker compose --env-file .env --file deploy/compose/dev.yaml ps
+```
+
+Дождись статуса `healthy` для PostgreSQL, LocalStack, API и backup service. Сервисы `migrate` и `localstack-init` должны завершиться с кодом `0`.
 
 Проверь API:
 
@@ -60,6 +100,16 @@ make verify-full
 curl --fail http://127.0.0.1:8080/api/v1/health/live
 curl --fail http://127.0.0.1:8080/api/v1/health/ready
 ```
+
+Обе команды должны завершиться с кодом `0`. API доступен только на loopback interface.
+
+При ошибке посмотри последние logs:
+
+```bash
+docker compose --env-file .env --file deploy/compose/dev.yaml logs --tail 100 api worker migrate
+```
+
+### Проверки
 
 Запусти PostgreSQL integration tests и encrypted backup restore drill:
 
@@ -71,13 +121,43 @@ curl --fail http://127.0.0.1:8080/api/v1/health/ready
 
 Backup service выполняет `pg_dump` при старте и каждые 24 часа. Encrypted backups хранятся в `backups/dev` до 35 дней. Restore drill использует отдельный Compose project и проверяет RPO ≤24 часов и RTO ≤4 часов.
 
-Останови DEV:
+Для host-side Go checks установи `asdf` и версии из `.tool-versions`:
+
+```bash
+asdf plugin add golang https://github.com/asdf-community/asdf-golang.git
+asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git
+asdf install
+npm --prefix admin ci
+make verify
+```
+
+Команда `make verify` запускает проверку структуры и версий, Go tests, race detector и `go vet`. Если plugin уже установлен, пропусти соответствующую команду `asdf plugin add`.
+
+Запусти platform-independent Swift tests в контейнере:
+
+```bash
+docker run --rm -v "$PWD/ios:/package" -w /package swift:6.0.3 swift test
+```
+
+### Остановка и очистка
+
+Останови DEV с сохранением synthetic data:
 
 ```bash
 ./scripts/dev-down.sh
 ```
 
-Named volumes сохраняют synthetic data между запусками. Конфигурации `deploy/environments` содержат отдельные database names, buckets, secret names и KMS aliases для DEV, STAGING и PROD.
+Named volumes сохраняют PostgreSQL и LocalStack data между запусками. Для повторного запуска снова выполни `./scripts/dev-up.sh`.
+
+Удали контейнеры и локальные данные PostgreSQL и LocalStack:
+
+```bash
+docker compose --env-file .env --file deploy/compose/dev.yaml down --volumes
+```
+
+Эта команда удаляет synthetic data. Файлы credentials и encrypted backups остаются на диске.
+
+Конфигурации `deploy/environments` содержат отдельные database names, buckets, secret names и KMS aliases для DEV, STAGING и PROD.
 
 ## iOS foundation
 
