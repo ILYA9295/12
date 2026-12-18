@@ -169,6 +169,7 @@ jobs:
           exit-code: '1'
           format: sarif
           output: trivy-results.sarif
+          limit-severities-for-sarif: true
           skip-dirs: .git,.idea,.kimi-code,node_modules
       - name: Upload security findings
         if: always() && hashFiles('trivy-results.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)

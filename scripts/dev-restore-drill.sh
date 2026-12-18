@@ -40,6 +40,33 @@ finish() {
 	cleanup
 }
 trap finish EXIT
+wait_for_service() {
+	local service="$1"
+	local container_id state exit_code
+	container_id="$("${restore_compose[@]}" ps --all --quiet "$service")"
+	for _ in {1..90}; do
+		state="$(docker inspect --format '{{.State.Status}}' "$container_id" 2>/dev/null || printf 'missing')"
+		exit_code="$(docker inspect --format '{{.State.ExitCode}}' "$container_id" 2>/dev/null || printf '1')"
+		case "$state" in
+			exited)
+				if [[ "$exit_code" == "0" ]]; then
+					return 0
+				fi
+				printf '::error title=Restore drill::%s container exited with code %s\n' "$service" "$exit_code"
+				return 1
+				;;
+			created|running|restarting)
+				sleep 2
+				;;
+			*)
+				printf '::error title=Restore drill::%s container has state %s\n' "$service" "$state"
+				return 1
+				;;
+		esac
+	done
+	printf '::error title=Restore drill::%s container wait timed out\n' "$service"
+	return 1
+}
 stage="restore_reset"
 "${restore_compose[@]}" down --volumes >/dev/null 2>&1 || true
 stage="restore_start"
@@ -48,8 +75,13 @@ if ! "${restore_compose[@]}" up --detach --build; then
 	exit 1
 fi
 stage="restore_wait"
-if ! "${restore_compose[@]}" wait restore migrate; then
-	"${restore_compose[@]}" logs --no-color restore migrate
+if ! wait_for_service restore; then
+	"${restore_compose[@]}" logs --no-color restore
+	exit 1
+fi
+stage="migration_wait"
+if ! wait_for_service migrate; then
+	"${restore_compose[@]}" logs --no-color migrate
 	exit 1
 fi
 stage="verify_marker"
