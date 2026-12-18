@@ -7,7 +7,7 @@
 - `docs/StarDate — пакет требований iOS MVP.md`, версия 1.7;
 - `docs/ADR-001-stardate-mvp-architecture.md`.
 
-Все задачи имеют исходный статус **NOT ESTIMATED / NOT STARTED**. Функциональные роли не означают наличие отдельных сотрудников. Сроки 3–4 и 5–7 месяцев являются planning assumptions, а не обязательствами.
+Фактические статусы задач находятся в таблицах файлов срезов и разделах **Статус реализации** ниже. Функциональные роли не означают наличие отдельных сотрудников. Сроки 3–4 и 5–7 месяцев являются planning assumptions, а не обязательствами.
 
 ## С чего начать
 
@@ -93,16 +93,33 @@ go vet ./...
 
 Дополнительно запускаются PostgreSQL integration/migration tests, concurrency tests, OpenAPI compatibility checks, security/privacy tests и нагрузочные сценарии из соответствующего среза.
 
-## Выполнено
+## Статус реализации
+
+### Завершено
 
 - **FND-01:** создана структура repository, назначены владельцы пакетов и зафиксированы версии toolchain.
 - **FND-03:** добавлены контейнеры, изолированные конфигурации окружений и запуск DEV с PostgreSQL, LocalStack, API и worker.
 - **FND-04:** реализованы миграции, connection pools, encrypted backups и изолированный restore. Финальный drill: RPO 0 секунд, RTO 9 секунд.
 - **FND-05:** реализованы request ID, safe errors, server timestamps, body limits и structured logging без sensitive payload.
 - **FND-06:** реализованы durable jobs, outbox/inbox, leases, retry, terminal failure и queue-lag alerts. Crash/concurrency/dedup tests прошли.
-- **FND-02:** remote CI, solo-safe ruleset и manual approval подтверждены. OIDC acceptance ожидает AWS role и repository variables.
-- **FND-07:** реализованы SwiftUI navigation, OpenAPI client, Keychain, protected cache, privacy shield, offline read-only и accessibility primitives. Linux Swift tests: 6/6 PASS. macOS simulator acceptance ожидается.
 - **Git:** локальная и remote history объединены без force. Вложенная дублирующая копия удалена; актуальный проект находится в корне repository и отправлен в `main`.
+
+### Частично реализовано
+
+- **FND-02:** remote CI, solo-safe ruleset и manual production approval подтверждены. OIDC smoke acceptance отложен решением пользователя до появления AWS role и repository variables.
+- **FND-07:** реализованы SwiftUI navigation, OpenAPI client, Keychain, protected cache, privacy shield, offline read-only и accessibility primitives. Linux Swift tests: 6/6 PASS. Требуется macOS Simulator acceptance с unit/UI tests и проверками Keychain, protected cache, privacy shield, Dynamic Type, VoiceOver и Reduce Motion.
+
+### Следующие задачи
+
+1. **FND-08:** подключить monitoring и crash reporting. Добавить четыре synthetic checks. Настроить critical alert после трёх failures за не более чем 15 минут.
+2. **FND-09:** подготовить инфраструктуру для двух availability zones. Добавить independent autoscaling и rollback runbook.
+3. **FND-10:** подготовить beta/public/spike/realtime сценарии. Измерить p95, p99 и error rate.
+4. **AUTH-01–AUTH-09:** после Foundation реализовать account identifiers, Sign in with Apple, magic link, sessions, age gate, consent, iOS auth, ownership flow и базовый deletion flow по [`01-auth-account.md`](01-auth-account.md).
+
+Отложенные проверки:
+
+- **FND-02:** выполнить OIDC smoke acceptance после появления AWS role и repository variables.
+- **FND-07:** выполнить macOS Simulator acceptance.
 
 ## Как работает текущий код
 
@@ -126,4 +143,4 @@ Production engine и методология остаются неутвержд�
 
 ## Текущая отправная точка
 
-**`FND-01`, `FND-03`–`FND-06` завершены. `FND-02` подтвердила remote CI, ruleset и manual approval; OIDC ожидает AWS prerequisites. `FND-07` ожидает macOS simulator acceptance в [`00-foundation.md`](00-foundation.md).**
+**Ближайшая задача — `FND-08`. Затем выполняются `FND-09`, `FND-10` и Slice 1 с `AUTH-01`. OIDC smoke acceptance отложен явным решением пользователя. macOS Simulator acceptance остаётся открытым в [`00-foundation.md`](00-foundation.md).**
