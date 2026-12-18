@@ -19,4 +19,4 @@ docker run --rm \
 	--volume stardate-test-mod-cache:/go/pkg/mod \
 	--workdir /src \
 	golang:1.26.12-alpine \
-	sh -c 'export STARDATE_TEST_DATABASE_URL="postgres://stardate:${POSTGRES_PASSWORD}@postgres:5432/stardate_dev?sslmode=disable"; go test -mod=readonly ./internal/platform/database ./internal/platform/jobs -run "TestPostgresMigrations|TestDurableJob|TestEnqueue" -count=1'
+	sh -c 'export STARDATE_TEST_DATABASE_URL="postgres://stardate:${POSTGRES_PASSWORD}@postgres:5432/stardate_dev?sslmode=disable"; go test -p 1 -mod=readonly ./internal/platform/database ./internal/platform/jobs -run "TestPostgresMigrations|TestDurableJob|TestEnqueue" -count=1'

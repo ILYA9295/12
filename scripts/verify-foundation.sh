@@ -75,28 +75,29 @@ expected_npm="$(node -p "require('./admin/package.json').engines.npm")"
 actual_npm="$(npm --version)"
 [[ "$actual_npm" == "$expected_npm" ]] || fail "npm $expected_npm is required; found $actual_npm"
 
-missing_tools=()
-expected_terraform="$(expected_tool terraform)"
-if command -v terraform >/dev/null 2>&1; then
-	actual_terraform="$(terraform version | sed -n -E 's/^Terraform v([^ ]+).*/\1/p' | sed -n '1p')"
-	[[ "$actual_terraform" == "$expected_terraform" ]] || fail "Terraform $expected_terraform is required; found $actual_terraform"
+if (( require_all == 0 )); then
+	printf 'SKIP: Terraform and Swift checks require --require-all\n'
 else
-	missing_tools+=(terraform)
-fi
+	missing_tools=()
+	expected_terraform="$(expected_tool terraform)"
+	if command -v terraform >/dev/null 2>&1; then
+		actual_terraform="$(terraform version | sed -n -E 's/^Terraform v([^ ]+).*/\1/p' | sed -n '1p')"
+		[[ "$actual_terraform" == "$expected_terraform" ]] || fail "Terraform $expected_terraform is required; found $actual_terraform"
+	else
+		missing_tools+=(terraform)
+	fi
 
-expected_swift="$(tr -d '[:space:]' < ios/.swift-version)"
-if command -v swift >/dev/null 2>&1; then
-	actual_swift="$(swift --version | sed -n -E 's/.*Swift version ([0-9]+\.[0-9]+(\.[0-9]+)?).*/\1/p' | sed -n '1p')"
-	[[ "$actual_swift" == "$expected_swift" ]] || fail "Swift $expected_swift is required; found $actual_swift"
-else
-	missing_tools+=(swift)
-fi
+	expected_swift="$(tr -d '[:space:]' < ios/.swift-version)"
+	if command -v swift >/dev/null 2>&1; then
+		actual_swift="$(swift --version | sed -n -E 's/.*Swift version ([0-9]+\.[0-9]+(\.[0-9]+)?).*/\1/p' | sed -n '1p')"
+		[[ "$actual_swift" == "$expected_swift" ]] || fail "Swift $expected_swift is required; found $actual_swift"
+	else
+		missing_tools+=(swift)
+	fi
 
-if (( ${#missing_tools[@]} > 0 )); then
-	if (( require_all == 1 )); then
+	if (( ${#missing_tools[@]} > 0 )); then
 		fail "required host tools are missing: ${missing_tools[*]}"
 	fi
-	printf 'SKIP: host tools are unavailable: %s\n' "${missing_tools[*]}"
 fi
 
 printf 'PASS: repository structure, forbidden packages, Go, Node.js and npm\n'
