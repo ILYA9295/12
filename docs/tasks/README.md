@@ -93,6 +93,37 @@ go vet ./...
 
 Дополнительно запускаются PostgreSQL integration/migration tests, concurrency tests, OpenAPI compatibility checks, security/privacy tests и нагрузочные сценарии из соответствующего среза.
 
+## Выполнено
+
+- **FND-01:** создана структура repository, назначены владельцы пакетов и зафиксированы версии toolchain.
+- **FND-03:** добавлены контейнеры, изолированные конфигурации окружений и запуск DEV с PostgreSQL, LocalStack, API и worker.
+- **FND-04:** реализованы миграции, connection pools, encrypted backups и изолированный restore. Финальный drill: RPO 0 секунд, RTO 9 секунд.
+- **FND-05:** реализованы request ID, safe errors, server timestamps, body limits и structured logging без sensitive payload.
+- **FND-06:** реализованы durable jobs, outbox/inbox, leases, retry, terminal failure и queue-lag alerts. Crash/concurrency/dedup tests прошли.
+- **FND-02:** CI, security scanning, ruleset и OIDC configuration подготовлены локально. Remote configuration отложена.
+- **FND-07:** реализованы SwiftUI navigation, OpenAPI client, Keychain, protected cache, privacy shield, offline read-only и accessibility primitives. Linux Swift tests: 6/6 PASS. macOS simulator acceptance ожидается.
+- **Git:** создан локальный initial commit с GitHub noreply author. Push ожидает согласование существующей remote history.
+
+## Как работает текущий код
+
+Сейчас реализован **технический foundation**. Он запускает инфраструктуру приложения, но не выполняет продуктовые астрологические расчёты.
+
+1. `dev-up.sh` создаёт локальные credentials и запускает PostgreSQL, LocalStack, API и worker в контейнерах.
+2. Миграции создают служебные таблицы и проверяют свои checksum перед повторным применением.
+3. API отвечает на health requests и проверяет PostgreSQL. Middleware добавляет request ID, server time и безопасные ошибки.
+4. Worker получает durable job по lease. Handler выполняет бизнес-эффект в одной транзакции с inbox receipt и job state.
+5. При сбое worker повторяет задачу по retry rules. Inbox не позволяет повторить бизнес-эффект.
+6. Backup scheduler ежедневно создаёт encrypted database dump. Restore проверяется в отдельном окружении.
+7. iOS-каркас содержит navigation, OpenAPI client, Keychain, protected cache, offline read-only и privacy shield.
+
+## Когда появится натальная карта
+
+Расчёт натальной карты **ещё не реализован**. Он относится к Slice 3 в [`03-astrology.md`](03-astrology.md).
+
+Планируемый путь: birth data → historical timezone → versioned calculation engine → положения планет и аспекты → проверка нестабильных границ при неизвестном времени → reviewed content.
+
+Production engine и методология остаются неутверждёнными: DEC-014/DEP-01. Текущий код не вычисляет и не хранит натальные карты.
+
 ## Текущая отправная точка
 
 **`FND-01`, `FND-03`–`FND-06` завершены. `FND-02` remote configuration отложена. `FND-07` ожидает macOS simulator acceptance в [`00-foundation.md`](00-foundation.md).**
