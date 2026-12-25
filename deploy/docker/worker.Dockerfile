@@ -6,7 +6,7 @@ COPY cmd/worker ./cmd/worker
 COPY internal ./internal
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/stardate-worker ./cmd/worker
 
-FROM alpine:3.23.2
+FROM alpine:3.25.1
 RUN apk update \
     && apk upgrade --no-cache \
     && apk add --no-cache ca-certificates \
