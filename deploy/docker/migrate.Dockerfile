@@ -7,7 +7,7 @@ COPY internal ./internal
 COPY migrations ./migrations
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/stardate-migrate ./cmd/migrate
 
-FROM alpine:3.23.2
+FROM alpine:3.25.1
 RUN apk update \
     && apk upgrade --no-cache \
     && apk add --no-cache ca-certificates \
